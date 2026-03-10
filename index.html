@@ -1,0 +1,538 @@
+
+Index · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BreathX · perfect alignment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-image: url("background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(3px);
+    z-index: 0;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+
+/* ── LEFT MAIN ── */
+.main {
+    flex: 0 0 75%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-container {
+    margin-bottom: 32px;
+}
+
+.logo-image {
+    height: 200px;
+    width: auto;
+    display: block;
+    margin-left: 160px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.graphs {
+    display: flex;
+    gap: 24px;
+    flex: 1;
+}
+
+.chart-box {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 24px;
+    border-radius: 24px;
+    flex: 1;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: transform 0.2s ease, background 0.2s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+
+.chart-box:hover {
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+}
+
+.graph-status {
+    color: white;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    width: fit-content;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.1);
+}
+
+.status-on {
+    background: #10b981 !important;
+    box-shadow: 0 0 15px rgba(16,185,129,0.4);
+}
+
+.status-off {
+    background: #ef4444 !important;
+    box-shadow: 0 0 15px rgba(239,68,68,0.4);
+}
+
+.chart-header {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.chart-value {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: white;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.chart-value small {
+    font-size: 18px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    margin-left: 4px;
+}
+
+.chart-canvas-wrapper {
+    width: 100%;
+    flex: 1;
+    position: relative;
+    min-height: 140px;
+}
+
+canvas {
+    width: 100% !important;
+}
+
+/* ── ERROR BADGE ── */
+.error-badge {
+    display: none;
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(239,68,68,0.9);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 999;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.error-badge.show { display: block; }
+
+/* ── RIGHT AQI PANEL ── */
+.aqi-panel {
+    flex: 0 0 25%;
+    padding: 40px 40px 40px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.aqi-content {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 240px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    margin-top: 108px;
+}
+
+.aqi-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 32px;
+    color: rgba(255,255,255,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.aqi-meter-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.aqi-meter {
+    width: 60px;
+    height: 200px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+.aqi-fill {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 0%;
+    background: #10b981;
+    transition: height 0.6s cubic-bezier(0.4,0,0.2,1), background 0.4s ease;
+}
+
+.aqi-value {
+    font-size: 48px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.aqi-value small {
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    margin-left: 6px;
+}
+
+.aqi-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 6px 12px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.1);
+    display: inline-block;
+    transition: background 0.3s ease;
+}
+
+.decor-line {
+    position: fixed;
+    bottom: 40px;
+    left: 40px;
+    right: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    pointer-events: none;
+}
+
+@media (max-width: 1200px) {
+    .main { padding: 24px; }
+    .chart-value { font-size: 28px; }
+    .aqi-value { font-size: 40px; }
+    .logo-image { margin-left: 60px; height: 140px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main">
+        <div class="logo-container">
+            <img src="your-logo.png" alt="BreathX Logo" class="logo-image">
+        </div>
+
+        <div class="graphs">
+            <!-- Temperature -->
+            <div class="chart-box">
+                <div class="graph-status" id="acStatus">AC: —</div>
+                <div class="chart-header">Temperature</div>
+                <div class="chart-value" id="tempValue">-- <small>°C</small></div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="tempChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Humidity -->
+            <div class="chart-box">
+                <div class="graph-status" id="humidifierStatus">Humidifier: —</div>
+                <div class="chart-header">Humidity</div>
+                <div class="chart-value" id="humValue">-- <small>%</small></div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="humidityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AQI -->
+    <div class="aqi-panel">
+        <div class="aqi-content">
+            <div class="aqi-title">Air Quality</div>
+            <div class="aqi-meter-container">
+                <div class="aqi-meter">
+                    <div class="aqi-fill" id="aqiFill"></div>
+                </div>
+                <div class="aqi-value" id="aqiValue">-- <small>AQI</small></div>
+                <div class="aqi-label" id="aqiLabel">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="decor-line"></div>
+<div class="error-badge" id="errorBadge">⚠ Could not reach sensor</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────
+const NORMAL_TEMP   = 24;
+const NORMAL_HUM    = 50;
+const CHANNEL_ID    = "3281102";
+const API_KEY       = "9EGN3J68173K7T8W";
+const FETCH_RESULTS = 8;
+const POLL_MS       = 15000;
+// ──────────────────────────────────────────────────────
+
+const API_URL = `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?api_key=${API_KEY}&results=${FETCH_RESULTS}`;
+
+let labels   = [];
+let tempData = [];
+let humData  = [];
+let tempLine = [];
+let humLine  = [];
+
+// ─── FETCH ────────────────────────────────────────────
+async function fetchSensorData() {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+
+    if (!json.feeds || json.feeds.length === 0) throw new Error("No feeds returned");
+
+    const latest   = json.feeds[json.feeds.length - 1];
+    const temp     = parseFloat(latest.field1) / 10 - 70;
+    const humidity = parseFloat(latest.field2) ;
+    const aqi      = parseFloat(latest.field3);
+
+    return {
+        temp:     isNaN(temp)     ? null : temp,
+        humidity: isNaN(humidity) ? null : humidity,
+        aqi:      isNaN(aqi)      ? null : aqi,
+    };
+}
+
+// ─── CHARTS ───────────────────────────────────────────
+function buildChart(canvasId, lineColor, dataArr, normalArr) {
+    return new Chart(document.getElementById(canvasId), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [
+                {
+                    data: dataArr,
+                    borderColor: lineColor,
+                    backgroundColor: lineColor.replace("rgb(", "rgba(").replace(")", ",0.12)"),
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    borderWidth: 2.5,
+                    spanGaps: true   // handles null values gracefully
+                },
+                {
+                    data: normalArr,
+                    borderColor: "rgba(255,255,255,0.55)",
+                    borderDash: [5, 5],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false,
+                    spanGaps: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 400 },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    mode: "index",
+                    intersect: false,
+                    backgroundColor: "rgba(0,0,0,0.7)",
+                    titleColor: "rgba(255,255,255,0.9)",
+                    bodyColor: "rgba(255,255,255,0.7)",
+                    cornerRadius: 10,
+                    padding: 10,
+                }
+            },
+            scales: {
+                y: {
+                    grid: { color: "rgba(255,255,255,0.07)" },
+                    ticks: {
+                        color: "rgba(255,255,255,0.55)",
+                        font: { weight: "500", size: 11 }
+                    }
+                    // No min/max — auto-scales to real sensor values
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: "rgba(255,255,255,0.4)",
+                        maxRotation: 45,
+                        font: { size: 10 }
+                    }
+                }
+            }
+        }
+    });
+}
+
+const tempChart     = buildChart("tempChart",     "rgb(248,113,113)", tempData, tempLine);
+const humidityChart = buildChart("humidityChart", "rgb(96,165,250)",  humData,  humLine);
+
+// ─── AQI ──────────────────────────────────────────────
+function updateAQI(aqi) {
+    const fill    = document.getElementById("aqiFill");
+    const valEl   = document.getElementById("aqiValue");
+    const labelEl = document.getElementById("aqiLabel");
+
+    if (aqi === null) {
+        valEl.innerHTML   = '-- <small>AQI</small>';
+        labelEl.innerText = "No Data";
+        return;
+    }
+
+    valEl.innerHTML       = Math.round(aqi) + ' <small>AQI</small>';
+    fill.style.height     = Math.min((aqi / 300) * 100, 100) + "%";
+
+    if (aqi <= 50) {
+        fill.style.background = "#10b981";
+        labelEl.innerText     = "Good";
+    } else if (aqi <= 100) {
+        fill.style.background = "#f59e0b";
+        labelEl.innerText     = "Moderate";
+    } else if (aqi <= 150) {
+        fill.style.background = "#ef4444";
+        labelEl.innerText     = "Unhealthy";
+    } else {
+        fill.style.background = "#7c3aed";
+        labelEl.innerText     = "Hazardous";
+    }
+}
+
+// ─── MAIN POLL ────────────────────────────────────────
+async function updateSystem() {
+    const errorBadge = document.getElementById("errorBadge");
+
+    try {
+        const data = await fetchSensorData();
+        errorBadge.classList.remove("show");
+
+        const time = new Date().toLocaleTimeString([], {
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+
+        labels.push(time);
+        tempData.push(data.temp);
+        humData.push(data.humidity);
+        tempLine.push(NORMAL_TEMP);
+        humLine.push(NORMAL_HUM);
+
+        if (labels.length > FETCH_RESULTS) {
+            labels.shift();
+            tempData.shift();
+            humData.shift();
+            tempLine.shift();
+            humLine.shift();
+        }
+
+        // ── Display values ──
+        document.getElementById("tempValue").innerHTML =
+            data.temp !== null
+                ? data.temp.toFixed(1) + ' <small>°C</small>'
+                : '-- <small>°C</small>';
+
+        document.getElementById("humValue").innerHTML =
+            data.humidity !== null
+                ? data.humidity.toFixed(1) + ' <small>%</small>'
+                : '-- <small>%</small>';
+
+        // ── AC status ──
+        const acEl = document.getElementById("acStatus");
+        if (data.temp !== null) {
+            const acOn = data.temp > NORMAL_TEMP;
+            acEl.innerText = acOn ? "AC: ON" : "AC: OFF";
+            acEl.classList.toggle("status-on",  acOn);
+            acEl.classList.toggle("status-off", !acOn);
+        }
+
+        // ── Humidifier status ──
+        const hmEl = document.getElementById("humidifierStatus");
+        if (data.humidity !== null) {
+            const hmOn = data.humidity > NORMAL_HUM;
+            hmEl.innerText = hmOn ? "Humidifier: ON" : "Humidifier: OFF";
+            hmEl.classList.toggle("status-on",  hmOn);
+            hmEl.classList.toggle("status-off", !hmOn);
+        }
+
+        updateAQI(data.aqi);
+        tempChart.update();
+        humidityChart.update();
+
+    } catch (err) {
+        console.error("Fetch failed:", err.message);
+        errorBadge.classList.add("show");
+    }
+}
+
+updateSystem();
+setInterval(updateSystem, POLL_MS);
+</script>
+
+</body>
+</html
